@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local Knowledge Agent</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <script type="module" src="sidepanel.js"></script>
+</head>
+<body>
+  <div id="bar" class="bar" hidden>
+    <span id="server"></span>
+    <button id="settings" type="button" title="Change server" aria-label="Change server">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3h-4l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1L11 21h4l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4z"/></svg>
+    </button>
+  </div>
+  <iframe id="chat" title="Chat" hidden></iframe>
+
+  <section id="setup" class="setup" hidden>
+    <img src="icons/48.png" alt="" width="40" height="40">
+    <h1>Local Knowledge Agent</h1>
+    <p id="message">Enter the address of your agent.</p>
+    <form id="form">
+      <label for="url">Server address</label>
+      <input id="url" type="url" placeholder="http://127.0.0.1:3000" required>
+      <button type="submit">Connect</button>
+    </form>
+    <p class="hint">Start the agent with <code>npm start</code> or <code>start.cmd</code>. The address is printed in its window.</p>
+  </section>
+
+</body>
+</html>

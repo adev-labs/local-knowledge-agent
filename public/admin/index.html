@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local Knowledge Agent</title>
+  <link rel="icon" href="/widget/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="/widget/icon.svg" alt="" width="30" height="30">
+      <div>
+        <strong>Knowledge Agent</strong>
+        <span>runs on your computer</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#knowledge" data-tab="knowledge"><i data-icon="book"></i>Knowledge base</a>
+      <a href="#chat" data-tab="chat"><i data-icon="chat"></i>Test chat</a>
+      <a href="#widget" data-tab="widget"><i data-icon="code"></i>Website widget</a>
+      <a href="#settings" data-tab="settings"><i data-icon="gear"></i>Settings</a>
+      <a href="#logs" data-tab="logs"><i data-icon="history"></i>Conversations</a>
+    </nav>
+    <a class="status" id="status" href="#settings" title="Open Settings">
+      <div><span class="label"><span class="dot" id="dot-chat"></span>Answers</span><span id="status-chat">…</span></div>
+      <div><span class="label"><span class="dot" id="dot-embed"></span>Search</span><span id="status-embed">…</span></div>
+    </a>
+  </aside>
+
+  <main>
+    <section id="tab-knowledge" class="tab">
+      <header class="page-head">
+        <h1>Knowledge base</h1>
+        <p>Add documents the assistant answers from: PDF, Word, HTML, Markdown or plain text.</p>
+      </header>
+      <div id="setup" class="card setup" hidden>
+        <div class="card-head">
+          <h2>Get started</h2>
+          <button class="icon-btn" id="setup-hide" type="button" title="Hide" aria-label="Hide"><i data-icon="x"></i></button>
+        </div>
+        <ol class="steps">
+          <li id="step-models">
+            <span class="check" aria-hidden="true"><i data-icon="check"></i></span>
+            <div class="grow"><strong>Connect the models</strong><small id="step-models-text">Choose Gemini or Ollama for answers and for search.</small></div>
+            <a class="btn small" href="#settings">Open Settings</a>
+          </li>
+          <li id="step-docs">
+            <span class="check" aria-hidden="true"><i data-icon="check"></i></span>
+            <div class="grow"><strong>Add documents</strong><small>Upload your files, or start with the handbook of a fictional bike shop.</small></div>
+            <button class="btn small add-example" type="button">Add the example</button>
+          </li>
+          <li id="step-chat">
+            <span class="check" aria-hidden="true"><i data-icon="check"></i></span>
+            <div class="grow"><strong>Ask a question</strong><small>Check the answers in the test chat, then put the widget on your site.</small></div>
+            <a class="btn small" href="#chat">Open Test chat</a>
+          </li>
+        </ol>
+      </div>
+      <div id="outdated" class="banner warn" hidden>
+        <i data-icon="alert"></i>
+        <span id="outdated-text"></span>
+        <button class="btn small" id="reindex" type="button"><i data-icon="refresh"></i>Re-index now</button>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Add documents</h2>
+          <label class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose files to upload">
+            <input type="file" id="files" multiple accept=".pdf,.docx,.html,.htm,.txt,.md" hidden>
+            <i data-icon="upload"></i>
+            <strong>Drop files here or click to choose</strong>
+            <span id="dropzone-hint">PDF, DOCX, HTML, TXT, MD up to 20 MB each</span>
+          </label>
+          <div class="divider"><span>or paste text</span></div>
+          <form id="note-form" class="stack">
+            <input id="note-title" type="text" maxlength="150" placeholder="Title (optional)">
+            <textarea id="note-content" rows="4" placeholder="Paste text, for example an FAQ answer"></textarea>
+            <button class="btn" type="submit"><i data-icon="plus"></i>Add text</button>
+          </form>
+        </div>
+        <div class="card wide">
+          <div class="card-head">
+            <h2>Documents <small id="docs-count"></small></h2>
+            <div class="row gap">
+              <input id="docs-filter" type="search" placeholder="Filter" aria-label="Filter documents" hidden>
+              <button class="btn ghost small" id="refresh-docs" type="button" title="Refresh" aria-label="Refresh"><i data-icon="refresh"></i></button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table" id="docs-table">
+              <thead><tr><th>Name</th><th>Status</th><th>Chunks</th><th>Size</th><th>Added</th><th></th></tr></thead>
+              <tbody id="docs"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="docs-empty" hidden>
+            <p>No documents yet.</p>
+            <button class="btn small add-example" type="button"><i data-icon="plus"></i>Add the example handbook</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-chat" class="tab chat-tab">
+      <header class="page-head row">
+        <div>
+          <h1>Test chat</h1>
+          <p>Ask what your visitors would ask. Answers show the passages they were based on.</p>
+        </div>
+        <div class="row gap">
+          <div class="segmented" role="radiogroup" aria-label="Answer mode">
+            <button type="button" data-mode="knowledge" class="active" title="Answer from the knowledge base">Knowledge base</button>
+            <button type="button" data-mode="free" title="Answer from the model's general knowledge">General</button>
+          </div>
+          <button class="btn ghost small" id="chat-clear" type="button"><i data-icon="trash"></i>Clear</button>
+        </div>
+      </header>
+      <div class="chat card">
+        <div class="chat-log" id="chat-log">
+          <p class="empty" id="chat-empty">Ask a question about your documents.</p>
+        </div>
+        <form class="composer" id="chat-form">
+          <textarea id="chat-input" rows="1" maxlength="4000" placeholder="Ask a question" aria-label="Question"></textarea>
+          <button class="btn primary" id="chat-send" type="submit"><i data-icon="send"></i>Send</button>
+          <button class="btn danger" id="chat-stop" type="button" hidden><i data-icon="stop"></i>Stop</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-widget" class="tab">
+      <header class="page-head">
+        <h1>Website widget</h1>
+        <p>A chat button for your website that answers from this knowledge base.</p>
+      </header>
+      <div class="grid-2">
+        <form class="card stack" id="widget-form">
+          <h2>Appearance</h2>
+          <label>Title<input name="widget_title" type="text" maxlength="80"></label>
+          <label>Greeting<textarea name="widget_greeting" rows="2" maxlength="500"></textarea></label>
+          <label>Suggested questions
+            <textarea name="widget_suggestions" rows="3" placeholder="One per line, up to four"></textarea>
+            <small>Shown as buttons under the greeting until the visitor asks something.</small>
+          </label>
+          <div class="row gap">
+            <label class="grow">Accent color<input name="widget_color" type="color"></label>
+            <label class="grow">Text on accent<input name="widget_text_color" type="color"></label>
+            <label class="grow">Button position
+              <select name="widget_position">
+                <option value="right">Bottom right</option>
+                <option value="left">Bottom left</option>
+              </select>
+            </label>
+          </div>
+          <h2>Publishing</h2>
+          <label>Public address
+            <input name="widget_public_url" type="url" placeholder="https://assistant.example.com">
+            <small>The address where visitors reach this server: a tunnel or a reverse proxy in front of it. The control panel is never available there.</small>
+          </label>
+          <label>Allowed sites
+            <input name="widget_allowed_origins" type="text" placeholder="https://www.example.com https://shop.example.com">
+            <small>Only these sites may show the widget. Leave empty to allow any site.</small>
+          </label>
+          <div class="row gap end">
+            <span class="muted" id="widget-state"></span>
+            <button class="btn primary" type="submit">Save widget</button>
+          </div>
+        </form>
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h2>Embed code</h2></div>
+            <p class="hint">Paste before <code>&lt;/body&gt;</code> on every page that should show the chat button.</p>
+            <div class="code"><pre id="code-script"></pre><button class="btn ghost small" type="button" data-copy="code-script"><i data-icon="copy"></i>Copy</button></div>
+            <p class="hint">Or embed the chat itself in a page:</p>
+            <div class="code"><pre id="code-iframe"></pre><button class="btn ghost small" type="button" data-copy="code-iframe"><i data-icon="copy"></i>Copy</button></div>
+          </div>
+          <div class="card preview">
+            <div class="card-head"><h2>Preview</h2><small>Changes show here before you save.</small></div>
+            <iframe id="widget-preview" title="Widget preview" src="/widget/"></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab">
+      <header class="page-head">
+        <h1>Settings</h1>
+        <p>Choose who writes the answers and who searches the documents: Google Gemini in the cloud or Ollama on this computer.</p>
+      </header>
+      <form id="settings-form" class="stack">
+        <div class="grid-2">
+          <div class="card stack">
+            <h2>Answers</h2>
+            <div class="segmented" data-field="chat_provider">
+              <button type="button" data-value="gemini">Gemini</button>
+              <button type="button" data-value="ollama">Ollama</button>
+            </div>
+            <label data-show="chat_provider=gemini">Gemini model
+              <input name="gemini_chat_model" list="gemini-chat-models" autocomplete="off">
+              <small><code>gemini-flash-latest</code> always points to the newest Flash model.</small>
+            </label>
+            <label data-show="chat_provider=ollama">Ollama model
+              <select name="ollama_chat_model"></select>
+            </label>
+          </div>
+          <div class="card stack">
+            <h2>Search (embeddings)</h2>
+            <div class="segmented" data-field="embed_provider">
+              <button type="button" data-value="gemini">Gemini</button>
+              <button type="button" data-value="ollama">Ollama</button>
+            </div>
+            <label data-show="embed_provider=gemini">Gemini model
+              <input name="gemini_embed_model" list="gemini-embed-models" autocomplete="off">
+            </label>
+            <label data-show="embed_provider=ollama">Ollama model
+              <select name="ollama_embed_model"></select>
+            </label>
+            <small>Changing the search model means re-indexing the documents; the knowledge base offers it after saving.</small>
+          </div>
+        </div>
+
+        <div class="card stack" data-show-any="gemini">
+          <h2>Google Gemini</h2>
+          <label>API key
+            <div class="row gap">
+              <input name="gemini_key" type="password" autocomplete="off" placeholder="Paste the key from Google AI Studio" class="grow">
+              <button class="btn ghost small" type="button" id="toggle-key" title="Show or hide" aria-label="Show or hide the key"><i data-icon="eye"></i></button>
+              <button class="btn small" type="button" id="check-key">Check</button>
+            </div>
+            <small id="key-result" hidden></small>
+            <small id="key-note">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio</a>. It is stored only in the local database.</small>
+          </label>
+        </div>
+
+        <div class="card stack" data-show-any="ollama">
+          <div class="card-head">
+            <h2>Ollama</h2>
+            <span id="ollama-state" class="pill">…</span>
+          </div>
+          <label>Address<input name="ollama_url" type="url"></label>
+          <div id="ollama-actions" class="row gap"></div>
+          <h3>Installed models</h3>
+          <div id="ollama-installed" class="model-list"></div>
+          <h3>Download a model</h3>
+          <div id="ollama-suggested" class="model-list"></div>
+          <div class="row gap">
+            <input id="pull-name" type="text" placeholder="Any model: qwen3:8b or hf.co/user/repo:Q4_K_M" class="grow">
+            <button class="btn" id="pull-custom" type="button"><i data-icon="download"></i>Download</button>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <h2>Documents and search</h2>
+          <h3>Splitting</h3>
+          <label class="choice"><input type="radio" name="chunking" value="fast"><span><strong>Fast</strong> splits by headings and paragraphs. Free and instant.</span></label>
+          <label class="choice"><input type="radio" name="chunking" value="smart"><span><strong>Smart</strong> asks the answer model to group text by topic. Slower and uses tokens; falls back to Fast whenever the model changes the text. Applies to documents added afterwards.</span></label>
+          <label class="inline">Passages per answer
+            <select name="search_passages">
+              <option value="3">3</option><option value="4">4</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option>
+            </select>
+            <small>More passages help with broad questions; fewer keep answers focused and cheaper.</small>
+          </label>
+        </div>
+
+        <div class="card stack">
+          <div class="card-head">
+            <h2>Assistant instructions</h2>
+            <button class="btn ghost small" type="button" id="reset-prompt"><i data-icon="refresh"></i>Reset to default</button>
+          </div>
+          <textarea name="system_prompt" rows="14" class="mono"></textarea>
+          <small><code>{context}</code> marks where the found passages go.</small>
+        </div>
+
+        <div class="save-bar">
+          <span id="save-state"></span>
+          <button class="btn primary" type="submit">Save settings</button>
+        </div>
+      </form>
+      <datalist id="gemini-chat-models"></datalist>
+      <datalist id="gemini-embed-models"></datalist>
+    </section>
+
+    <section id="tab-logs" class="tab">
+      <header class="page-head row">
+        <div>
+          <h1>Conversations</h1>
+          <p>What visitors asked through the website widget. Sort by the weakest match to find questions your documents do not cover.</p>
+        </div>
+        <div class="row gap">
+          <button class="btn ghost small" id="logs-refresh" type="button"><i data-icon="refresh"></i>Refresh</button>
+          <button class="btn ghost small" id="logs-export" type="button"><i data-icon="download"></i>Export CSV</button>
+          <button class="btn danger small" id="logs-clear" type="button"><i data-icon="trash"></i>Delete all</button>
+        </div>
+      </header>
+      <div class="toolbar">
+        <input id="logs-search" type="search" placeholder="Search questions and answers" aria-label="Search conversations" class="grow">
+        <select id="logs-order" aria-label="Order">
+          <option value="recent">Newest conversations first</option>
+          <option value="weakest">Weakest match first</option>
+        </select>
+        <span class="muted" id="logs-count"></span>
+      </div>
+      <div id="logs" class="stack"></div>
+      <p class="empty" id="logs-empty" hidden>No conversations yet. They appear here when visitors use the widget.</p>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <dialog id="dialog">
+    <form method="dialog" class="stack">
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-body"></div>
+      <div class="row gap end">
+        <button class="btn ghost" value="cancel" id="dialog-cancel">Cancel</button>
+        <button class="btn primary" value="ok" id="dialog-ok">OK</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
